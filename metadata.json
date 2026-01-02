@@ -1,0 +1,7 @@
+{
+  "name": "FreshKeeper",
+  "description": "一款轻量级的 AI 物品管理助手，无需数据库即可管理过期时间。",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
