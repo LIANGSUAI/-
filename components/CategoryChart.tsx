@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { Item } from '../types';
 
@@ -7,67 +7,86 @@ interface CategoryChartProps {
 }
 
 const COLORS = [
-  '#10b981', // emerald-500
-  '#34d399', // emerald-400
-  '#f59e0b', // amber-500
-  '#3b82f6', // blue-500
-  '#8b5cf6', // violet-500
-  '#ef4444', // red-500
-  '#ec4899', // pink-500
-  '#6366f1', // indigo-500
-  '#14b8a6', // teal-500
-  '#94a3b8', // slate-400 (others)
+  '#10b981', // primary (Emerald 500)
+  '#3b82f6', // Blue 500
+  '#f59e0b', // warning (Amber 500)
+  '#ef4444', // danger (Red 500)
+  '#a855f7', // Purple 500
+  '#ec4899', // Pink 500
+  '#6366f1', // Indigo 500
+  '#84cc16', // Lime 500
+  '#9ca3af', // Gray 400
 ];
 
 const CategoryChart: React.FC<CategoryChartProps> = ({ items }) => {
-  // Aggregate data
-  const dataMap = items.reduce((acc, item) => {
-    acc[item.category] = (acc[item.category] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
+  const data = useMemo(() => {
+    const counts: { [key: string]: number } = {};
+    items.forEach(item => {
+      const cat = item.category || '未分类';
+      counts[cat] = (counts[cat] || 0) + 1;
+    });
 
-  const data = Object.keys(dataMap)
-    .map(key => ({ name: key, value: dataMap[key] }))
-    .sort((a, b) => b.value - a.value); // Sort desc
+    return Object.keys(counts)
+      .map(key => ({
+        name: key,
+        value: counts[key]
+      }))
+      .sort((a, b) => b.value - a.value); // Sort largest to smallest
+  }, [items]);
 
   if (data.length === 0) return null;
 
+  const totalItems = items.length;
+
   return (
-    <div className="w-full h-64 relative bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-6">
-      <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wide mb-2 absolute top-4 left-4 z-10">库存分布</h3>
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Pie
-            data={data}
-            cx="50%"
-            cy="55%"
-            innerRadius={60}
-            outerRadius={80}
-            paddingAngle={5}
-            dataKey="value"
-            stroke="none"
-          >
+    <div className="w-full h-48 bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-row items-center justify-between mb-4">
+      <div className="relative h-40 w-40 flex-shrink-0">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={data}
+              cx="50%"
+              cy="50%"
+              innerRadius={40}
+              outerRadius={65}
+              paddingAngle={2}
+              dataKey="value"
+              stroke="none"
+              cornerRadius={4}
+            >
+              {data.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+              ))}
+            </Pie>
+            <Tooltip 
+                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                itemStyle={{ color: '#374151', fontSize: '12px', fontWeight: 'bold' }}
+            />
+          </PieChart>
+        </ResponsiveContainer>
+        {/* Center Text */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+          <span className="text-2xl font-bold text-gray-800">{totalItems}</span>
+          <span className="text-[10px] text-gray-400">总物品</span>
+        </div>
+      </div>
+
+      {/* Legend */}
+      <div className="flex-1 pl-4 h-36 overflow-y-auto no-scrollbar">
+         <div className="space-y-2">
             {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                <div key={entry.name} className="flex items-center justify-between text-xs">
+                    <div className="flex items-center space-x-2">
+                        <span 
+                            className="w-2.5 h-2.5 rounded-full" 
+                            style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                        />
+                        <span className="text-gray-600 truncate max-w-[80px]">{entry.name}</span>
+                    </div>
+                    <span className="font-bold text-gray-800">{entry.value}</span>
+                </div>
             ))}
-          </Pie>
-          <Tooltip 
-            contentStyle={{ 
-                borderRadius: '12px', 
-                border: 'none', 
-                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', 
-                backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                fontSize: '12px'
-            }} 
-            formatter={(value: number, name: string) => [`${value} 件`, name]}
-          />
-        </PieChart>
-      </ResponsiveContainer>
-      
-      {/* Center Label */}
-      <div className="absolute top-[55%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none mt-1">
-        <div className="text-2xl font-bold text-gray-800">{items.length}</div>
-        <div className="text-[10px] text-gray-400 font-medium">物品总数</div>
+         </div>
       </div>
     </div>
   );

@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { getItems, deleteItem, deleteItems, getCategories, getCustomCategories, addCategory, updateCategory, deleteCategory } from '../services/storageService';
 import { Item, DEFAULT_CATEGORIES } from '../types';
 import ItemCard from '../components/ItemCard';
-import { SettingsIcon, ListIcon, PlusIcon, TrashIcon, EditIcon, ChartPieIcon } from '../components/Icon';
 import CategoryChart from '../components/CategoryChart';
+import { SettingsIcon, ListIcon, PlusIcon, TrashIcon, EditIcon } from '../components/Icon';
 
 const Categories: React.FC = () => {
   const [items, setItems] = useState<Item[]>([]);
@@ -14,7 +14,6 @@ const Categories: React.FC = () => {
   // UI State
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(new Set());
-  const [showChart, setShowChart] = useState(false);
 
   // Category Management Modal State
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
@@ -109,14 +108,6 @@ const Categories: React.FC = () => {
             {isSelectionMode ? `已选择 ${selectedItemIds.size} 项` : "分类浏览"}
         </h1>
         <div className="flex space-x-2">
-            {!isSelectionMode && items.length > 0 && (
-                <button 
-                    onClick={() => setShowChart(!showChart)} 
-                    className={`p-2 rounded-full transition-colors ${showChart ? 'bg-emerald-100 text-emerald-600' : 'text-gray-500 hover:bg-gray-100'}`}
-                >
-                    <ChartPieIcon className="w-5 h-5" />
-                </button>
-            )}
             <button 
                 onClick={toggleSelectionMode} 
                 className={`p-2 rounded-full transition-colors ${isSelectionMode ? 'bg-primary text-white' : 'text-gray-500 hover:bg-gray-100'}`}
@@ -156,11 +147,9 @@ const Categories: React.FC = () => {
       </div>
 
       <div className="px-4 py-4 space-y-3">
-        {/* Chart Section */}
-        {showChart && items.length > 0 && (
-            <div className="animate-fadeIn">
-                <CategoryChart items={items} />
-            </div>
+        {/* Chart Section - Only show when "All" is selected and not in selection mode */}
+        {activeCategory === "全部" && !isSelectionMode && items.length > 0 && (
+           <CategoryChart items={items} />
         )}
 
         {/* List Section */}
