@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { getItems, deleteItem, deleteItems, getCategories, getCustomCategories, addCategory, updateCategory, deleteCategory } from '../services/storageService';
 import { Item, DEFAULT_CATEGORIES } from '../types';
 import ItemCard from '../components/ItemCard';
-import { SettingsIcon, ListIcon, PlusIcon, TrashIcon, EditIcon } from '../components/Icon';
+import { SettingsIcon, ListIcon, PlusIcon, TrashIcon, EditIcon, ChartPieIcon } from '../components/Icon';
+import CategoryChart from '../components/CategoryChart';
 
 const Categories: React.FC = () => {
   const [items, setItems] = useState<Item[]>([]);
@@ -10,9 +11,10 @@ const Categories: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>("全部");
   const [trigger, setTrigger] = useState(0);
 
-  // Selection Mode State
+  // UI State
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(new Set());
+  const [showChart, setShowChart] = useState(false);
 
   // Category Management Modal State
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
@@ -106,7 +108,15 @@ const Categories: React.FC = () => {
         <h1 className="text-2xl font-bold text-gray-800">
             {isSelectionMode ? `已选择 ${selectedItemIds.size} 项` : "分类浏览"}
         </h1>
-        <div className="flex space-x-4">
+        <div className="flex space-x-2">
+            {!isSelectionMode && items.length > 0 && (
+                <button 
+                    onClick={() => setShowChart(!showChart)} 
+                    className={`p-2 rounded-full transition-colors ${showChart ? 'bg-emerald-100 text-emerald-600' : 'text-gray-500 hover:bg-gray-100'}`}
+                >
+                    <ChartPieIcon className="w-5 h-5" />
+                </button>
+            )}
             <button 
                 onClick={toggleSelectionMode} 
                 className={`p-2 rounded-full transition-colors ${isSelectionMode ? 'bg-primary text-white' : 'text-gray-500 hover:bg-gray-100'}`}
@@ -125,7 +135,7 @@ const Categories: React.FC = () => {
       </header>
 
       {/* Horizontal Scrollable Tabs */}
-      <div className="sticky top-[72px] z-10 bg-white/95 backdrop-blur-sm border-b border-gray-100 py-3 mb-4">
+      <div className="sticky top-[72px] z-10 bg-white/95 backdrop-blur-sm border-b border-gray-100 py-3">
         <div className="flex overflow-x-auto px-4 space-x-2 no-scrollbar">
             <button
                 onClick={() => setActiveCategory("全部")}
@@ -145,7 +155,15 @@ const Categories: React.FC = () => {
         </div>
       </div>
 
-      <div className="px-4 space-y-3">
+      <div className="px-4 py-4 space-y-3">
+        {/* Chart Section */}
+        {showChart && items.length > 0 && (
+            <div className="animate-fadeIn">
+                <CategoryChart items={items} />
+            </div>
+        )}
+
+        {/* List Section */}
         {filteredItems.length > 0 ? (
             filteredItems.map(item => (
                 <ItemCard 

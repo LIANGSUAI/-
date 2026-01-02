@@ -38,8 +38,8 @@ const Home: React.FC = () => {
   return (
     <div className="pb-24">
       <header className="px-6 pt-10 pb-4 bg-white sticky top-0 z-10 border-b border-gray-50">
-        <h1 className="text-2xl font-bold text-gray-800">你好! 👋</h1>
-        <p className="text-sm text-gray-500 mb-4">你的库存中共有 {items.length} 件物品。</p>
+        <h1 className="text-2xl font-bold text-gray-800">你好老大 ！ 👋</h1>
+        <p className="text-sm text-gray-500 mb-4">常妙怡的库存中共有 {items.length} 件物品。</p>
         
         {/* Search Bar */}
         <div className="relative">
